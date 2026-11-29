@@ -5,6 +5,8 @@
   --bg-topbar: #12151b;
   --bg-surface: #161b24;
   --bg-surface-hover: #202736;
+  --bg-key: #1d2332;
+  --bg-key-hover: #252d40;
   --bg-cell: #0e1117;
   --bg-cell-fixed: #141923;
   --bg-cell-hover: #1b2231;
@@ -14,17 +16,18 @@
   --border-subtle: #252d3f;
   --border-control: #2d364d;
   --border-control-hover: #455273;
-  --border-grid: #222a3a;
-  --border-block: #586888;
+  --border-grid: #273145;
+  --border-block: #5d6f91;
+  --ring-same: rgba(234, 197, 79, .35);
   --text-main: #e7e9ee;
   --text-muted: #9aa4b8;
   --text-fixed: #e2e6ef;
   --text-editable: #6ee79a;
   --accent-focus: #5c9bff;
   --accent-arrow: #ef6b6b;
-  --btn-primary-bg: #1c3563;
-  --btn-primary-hover: #24457f;
-  --btn-primary-border: #385ea3;
+  --btn-primary-bg: #1f3b6e;
+  --btn-primary-hover: #274b8a;
+  --btn-primary-border: #3b64ad;
   --danger-bg: #3b1e22;
   --danger-hover: #4d262b;
   --danger-border: #8a353c;
@@ -40,7 +43,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  background: var(--bg-page);
+  background-color: var(--bg-page);
   color: var(--text-main);
   display: flex;
   flex-direction: column;
@@ -52,12 +55,12 @@ body {
   top: 0;
   z-index: 10;
   width: 100%;
-  background: var(--bg-topbar);
+  background-color: var(--bg-topbar);
   border-bottom: 1px solid var(--border-subtle);
 }
 
 .topbar-inner {
-  max-width: 1080px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: .65rem 1rem;
   display: flex;
@@ -78,7 +81,33 @@ body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: .5rem;
+  gap: .45rem .65rem;
+}
+
+.control-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+}
+
+@media (min-width: 1100px) {
+  .control-group.actions {
+    position: relative;
+    padding-left: .65rem;
+  }
+
+  .control-group.actions::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1px;
+    height: 1.2rem;
+    background-color: var(--border-subtle);
+  }
 }
 
 .field {
@@ -110,8 +139,18 @@ select,
 }
 
 select {
-  padding: 0 .55rem;
-  line-height: normal;
+  appearance: none;
+  padding: 0 1.45rem 0 .55rem;
+  line-height: calc(2.1rem - 2px);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%239aa4b8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right .45rem center;
+  background-size: .72rem;
+}
+
+select option {
+  background-color: var(--bg-dialog);
+  color: var(--text-main);
 }
 
 select:hover,
@@ -132,6 +171,7 @@ select:focus-visible,
   align-items: center;
   justify-content: center;
   gap: .35rem;
+  min-width: 3.5rem;
 }
 
 .btn:active {
@@ -139,30 +179,42 @@ select:focus-visible,
 }
 
 .btn.primary {
-  background: var(--btn-primary-bg);
+  background-color: var(--btn-primary-bg);
   border-color: var(--btn-primary-border);
 }
 
 .btn.primary:hover {
-  background: var(--btn-primary-hover);
+  background-color: var(--btn-primary-hover);
 }
 
 .btn.ghost {
-  background: transparent;
+  background-color: transparent;
 }
 
 .btn.ghost:hover {
-  background: var(--bg-surface);
+  background-color: var(--bg-surface);
 }
 
 .btn.danger {
-  background: var(--danger-bg);
+  background-color: var(--danger-bg);
   border-color: var(--danger-border);
   color: var(--danger-text);
 }
 
 .btn.danger:hover {
-  background: var(--danger-hover);
+  background-color: var(--danger-hover);
+}
+
+.kbd {
+  display: inline-block;
+  padding: .12rem .32rem;
+  border-radius: .3rem;
+  border: 1px solid var(--border-control);
+  background-color: rgba(255, 255, 255, .05);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: .72rem;
+  line-height: 1;
 }
 
 .file-btn {
@@ -211,7 +263,7 @@ select:focus-visible,
   border: 2px solid var(--border-block);
   border-radius: .45rem;
   overflow: hidden;
-  background: var(--bg-cell);
+  background-color: var(--bg-cell);
   outline: none;
   box-shadow: 0 8px 28px rgba(0, 0, 0, .35);
 }
@@ -227,7 +279,7 @@ select:focus-visible,
   border-bottom: 1px solid var(--border-grid);
   cursor: pointer;
   user-select: none;
-  transition: background .1s ease;
+  transition: background-color .1s ease;
 }
 
 .cell:nth-child(9n) {
@@ -249,7 +301,7 @@ select:focus-visible,
 .cell.fixed {
   color: var(--text-fixed);
   font-weight: 600;
-  background: var(--bg-cell-fixed);
+  background-color: var(--bg-cell-fixed);
 }
 
 .cell.editable {
@@ -258,16 +310,16 @@ select:focus-visible,
 }
 
 .cell:hover {
-  background: var(--bg-cell-hover);
+  background-color: var(--bg-cell-hover);
 }
 
 .cell.same {
-  background: var(--bg-same);
-  box-shadow: inset 0 0 0 1px rgba(234, 197, 79, .35);
+  background-color: var(--bg-same);
+  box-shadow: inset 0 0 0 1px var(--ring-same);
 }
 
 .cell.current {
-  background: var(--bg-current);
+  background-color: var(--bg-current);
   box-shadow: inset 0 0 0 2px var(--accent-focus);
 }
 
@@ -277,20 +329,25 @@ select:focus-visible,
   color: var(--text-muted);
   font-size: .875rem;
   line-height: 1.5;
+  text-wrap: balance;
 }
 
 /* ===== 弹窗与提示 ===== */
 dialog {
   border: 1px solid var(--border-control);
   border-radius: .75rem;
-  background: var(--bg-dialog);
+  background-color: var(--bg-dialog);
   color: var(--text-main);
   padding: 1.15rem 1.35rem;
   box-shadow: 0 14px 36px rgba(0, 0, 0, .55);
 }
 
 dialog::backdrop {
-  background: rgba(0, 0, 0, .6);
+  background-color: rgba(0, 0, 0, .6);
+}
+
+#quitDialog {
+  min-width: min(17rem, 90vw);
 }
 
 #quitDialog p {
@@ -300,7 +357,7 @@ dialog::backdrop {
 
 menu {
   display: flex;
-  gap: .5rem;
+  gap: .6rem;
   justify-content: flex-end;
   margin: 1.15rem 0 0;
   padding: 0;
@@ -331,16 +388,16 @@ menu {
 .num-pad {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
-  padding: 10px;
-  margin-top: 12px;
-  background: var(--bg-surface);
+  gap: .5rem;
+  padding: .625rem;
+  margin-top: .75rem;
+  background-color: var(--bg-surface);
   border: 1px solid var(--border-control);
   border-radius: .7rem;
 }
 
 .num-pad button {
-  height: 44px;
+  height: 2.75rem;
   padding: 0;
   display: inline-flex;
   align-items: center;
@@ -350,31 +407,31 @@ menu {
   font-weight: 600;
   border: 1px solid var(--border-control);
   border-radius: .5rem;
-  background: #1d2332;
+  background-color: var(--bg-key);
   color: var(--text-main);
   cursor: pointer;
   touch-action: manipulation;
-  transition: background .15s ease, border-color .15s ease;
+  transition: background-color .15s ease, border-color .15s ease;
 }
 
 .num-pad button:hover {
-  background: #252d40;
+  background-color: var(--bg-key-hover);
   border-color: var(--border-control-hover);
 }
 
 .num-pad button:active {
-  background: var(--border-control);
+  background-color: var(--border-control);
 }
 
 .num-pad .clear {
   font-size: .875rem;
-  background: var(--danger-bg);
+  background-color: var(--danger-bg);
   border-color: var(--danger-border);
   color: var(--danger-text);
 }
 
 .num-pad .clear:hover {
-  background: var(--danger-hover);
+  background-color: var(--danger-hover);
 }
 
 .hidden {
@@ -385,19 +442,45 @@ menu {
 @media (max-width: 640px) {
   .topbar-inner {
     flex-direction: column;
-    gap: .5rem;
-    padding: .55rem .75rem;
+    gap: .45rem;
+    padding: .55rem .65rem;
   }
 
   .controls {
+    flex-direction: column;
     gap: .4rem;
+    width: 100%;
+  }
+
+  .control-group {
+    gap: .4rem;
+  }
+
+  .field {
+    gap: .25rem;
+    font-size: .8125rem;
   }
 
   select,
   .btn {
     height: 1.95rem;
     padding: 0 .6rem;
-    font-size: .825rem;
+    font-size: .8125rem;
+  }
+
+  select {
+    padding: 0 1.4rem 0 .45rem;
+    line-height: calc(1.95rem - 2px);
+    background-position: right .4rem center;
+    background-size: .7rem;
+  }
+
+  .btn {
+    min-width: 3rem;
+  }
+
+  .kbd {
+    display: none;
   }
 
   .container {
