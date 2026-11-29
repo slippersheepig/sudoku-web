@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="zh">
 <head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sudoku (Web)</title>
   <link rel="icon"
-    href="data:image/svg+xml;utf8,
+    href="data:image/svg+xml,
     <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
       <defs>
         <radialGradient id='gradBlue' cx='50%' cy='50%' r='50%'>
@@ -36,43 +36,51 @@
         font-family='Arial' font-weight='bold' fill='%23000000'
         stroke='%23ffffff' stroke-width='1'>9</text>
     </svg>">
-  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">Sudoku</div>
       <div class="controls">
-        <label class="field">
-          <span class="field-label"><span data-i18n="language">语言</span>:</span>
-          <select id="lang">
-            <option value="zh">中文</option>
-            <option value="en">English</option>
-          </select>
-        </label>
-        <label class="field">
-          <span class="field-label"><span data-i18n="keymap">键位</span>:</span>
-          <select id="keymap">
-            <option value="wasd">WASD</option>
-            <option value="vim">VIM</option>
-          </select>
-        </label>
-        <label class="field">
-          <span class="field-label"><span data-i18n="difficulty">难度</span>:</span>
-          <select id="difficulty">
-            <option value="easy" data-i18n="easy">简单</option>
-            <option value="normal" data-i18n="normal">普通</option>
-            <option value="hard" data-i18n="hard">困难</option>
-          </select>
-        </label>
-        <button type="button" id="newGame" class="btn primary" data-i18n="newGame">新游戏</button>
-        <button type="button" id="check" class="btn" data-i18n="check">检测完成(Enter)</button>
-        <button type="button" id="undo" class="btn" data-i18n="undo">撤销(u)</button>
-        <button type="button" id="save" class="btn" data-i18n="save">保存</button>
-        <label class="btn file-btn">
-          <input type="file" id="loadFile" accept="application/json"/>
-          <span data-i18n="load">载入</span>
-        </label>
+        <div class="control-group">
+          <label class="field">
+            <span class="field-label"><span data-i18n="language">语言</span>:</span>
+            <select id="lang">
+              <option value="zh">中文</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label"><span data-i18n="keymap">键位</span>:</span>
+            <select id="keymap">
+              <option value="wasd">WASD</option>
+              <option value="vim">VIM</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label"><span data-i18n="difficulty">难度</span>:</span>
+            <select id="difficulty">
+              <option value="easy" data-i18n="easy">简单</option>
+              <option value="normal" data-i18n="normal">普通</option>
+              <option value="hard" data-i18n="hard">困难</option>
+            </select>
+          </label>
+        </div>
+        <div class="control-group actions">
+          <button type="button" id="newGame" class="btn primary" data-i18n="newGame">新游戏</button>
+          <button type="button" id="check" class="btn">
+            <span data-i18n="check">检测完成</span><kbd class="kbd">Enter</kbd>
+          </button>
+          <button type="button" id="undo" class="btn">
+            <span data-i18n="undo">撤销</span><kbd class="kbd">U</kbd>
+          </button>
+          <button type="button" id="save" class="btn" data-i18n="save">保存</button>
+          <label class="btn file-btn">
+            <input type="file" id="loadFile" accept="application/json">
+            <span data-i18n="load">载入</span>
+          </label>
+        </div>
       </div>
     </div>
   </header>
