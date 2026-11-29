@@ -11,6 +11,16 @@
   const TOAST_MS = 2000;
   const DIFFICULTY_ERASE = { easy: 20, normal: 35, hard: 50 };
   const VALID_KEYMAPS = new Set(["wasd", "vim"]);
+  const ARROW_MOVES = {
+    ArrowLeft: [-1, 0],
+    ArrowRight: [1, 0],
+    ArrowUp: [0, -1],
+    ArrowDown: [0, 1],
+  };
+  const KEYMAP_MOVES = {
+    wasd: { a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] },
+    vim: { h: [-1, 0], l: [1, 0], k: [0, -1], j: [0, 1] },
+  };
 
   const I18N = {
     en: {
@@ -21,13 +31,13 @@
       normal: "Normal",
       hard: "Hard",
       newGame: "New Game",
-      check: "Check (Enter)",
-      undo: "Undo (u)",
+      check: "Check",
+      undo: "Undo",
       save: "Save",
       load: "Load",
       continue: "Continue",
       quit: "Quit",
-      legend: "Green = editable; Blue = current cell; Yellow = same number as current.",
+      legend: "Green = editable; Blue = current; Yellow = same number.",
       clear: "Clear",
       saved: "Saved",
       loaded: "Loaded",
@@ -46,8 +56,8 @@
       normal: "普通",
       hard: "困难",
       newGame: "新游戏",
-      check: "检测完成(Enter)",
-      undo: "撤销(u)",
+      check: "检测完成",
+      undo: "撤销",
       save: "保存",
       load: "载入",
       continue: "继续",
@@ -90,6 +100,7 @@
   // ---- 工具函数 ----
   const idx = (x, y) => y * SIZE + x;
   const getCell = (x, y) => cells[idx(x, y)];
+  const focusGrid = () => gridEl.focus({ preventScroll: true });
 
   function t(key) {
     return I18N[lang][key] || key;
@@ -103,20 +114,24 @@
     });
   }
 
+  function hideToast() {
+    clearTimeout(toastTimer);
+    if (dialogToast.open) {
+      dialogToast.close();
+    }
+  }
+
   function showToast(msg) {
     toastText.textContent = msg;
     if (!dialogToast.open) {
       dialogToast.show();
     }
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      if (dialogToast.open) {
-        dialogToast.close();
-      }
-    }, TOAST_MS);
+    toastTimer = setTimeout(hideToast, TOAST_MS);
   }
 
   function clampInt(val, min, max, fallback = min) {
+    if (typeof val === "boolean" || val === null || val === "") return fallback;
     const num = Number(val);
     if (!Number.isFinite(num)) return fallback;
     return Math.min(max, Math.max(min, Math.trunc(num)));
@@ -194,6 +209,7 @@
     }
     cur = { x: 0, y: 0 };
     undoStack = [];
+    hideToast();
     render();
   }
 
@@ -217,7 +233,6 @@
         cell.dataset.y = String(y);
         if ((x + 1) % BLOCK === 0 && x !== MAX_IDX) cell.dataset.blockEdge = "true";
         if ((y + 1) % BLOCK === 0 && y !== MAX_IDX) cell.dataset.rowEdge = "true";
-        cell.tabIndex = -1;
         cell.setAttribute("role", "button");
         cell.setAttribute("aria-label", `r${y + 1}c${x + 1}`);
         cellEls.push(cell);
@@ -359,11 +374,12 @@
 
         const nextCells = data.map.map((o) => {
           if (!o || typeof o !== "object") throw new Error("invalid cell");
-          const fixed = Boolean(o.fixed);
+          const value = clampInt(o.value, 0, SIZE, 0);
+          const fixed = Boolean(o.fixed ?? o.state === "INITED") && value !== 0;
           return {
-            value: clampInt(o.value, 0, SIZE, 0),
+            value,
             fixed,
-            state: typeof o.state === "string" ? o.state : fixed ? "INITED" : "ERASED",
+            state: fixed ? "INITED" : "ERASED",
           };
         });
 
@@ -420,12 +436,15 @@
 
   // ---- 键盘控制 ----
   function onKeyDown(e) {
-    if (dialogQuit.open) return;
+    if (dialogQuit.open || e.isComposing) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
 
-    // 焦点位于下拉框或输入框时，不拦截其原生键盘交互
+    // 焦点位于表单控件或按钮时，不拦截其原生键盘交互
     const activeTag = document.activeElement?.tagName;
     if (activeTag === "SELECT" || activeTag === "INPUT" || activeTag === "TEXTAREA") {
+      return;
+    }
+    if (activeTag === "BUTTON" && (e.key === "Enter" || e.key === " ")) {
       return;
     }
 
@@ -463,22 +482,7 @@
       return;
     }
 
-    const arrowMoves = {
-      ArrowLeft: [-1, 0],
-      ArrowRight: [1, 0],
-      ArrowUp: [0, -1],
-      ArrowDown: [0, 1],
-    };
-    if (arrowMoves[e.key]) {
-      e.preventDefault();
-      const [dx, dy] = arrowMoves[e.key];
-      moveCur(dx, dy);
-      return;
-    }
-
-    const wasdMoves = { a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] };
-    const vimMoves = { h: [-1, 0], l: [1, 0], k: [0, -1], j: [0, 1] };
-    const move = keymap === "wasd" ? wasdMoves[k] : vimMoves[k];
+    const move = ARROW_MOVES[e.key] || KEYMAP_MOVES[keymap][k];
     if (move) {
       e.preventDefault();
       moveCur(move[0], move[1]);
@@ -495,54 +499,52 @@
     if (!cell) return;
     cur = { x: Number(cell.dataset.x), y: Number(cell.dataset.y) };
     render();
-    gridEl.focus();
+    focusGrid();
   });
 
   numPad.addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-num]");
     if (!btn) return;
     setCell(cur.x, cur.y, parseInt(btn.dataset.num, 10));
+    focusGrid();
   });
 
   qs("#newGame").addEventListener("click", () => {
     newGame();
-    gridEl.focus();
+    focusGrid();
   });
   qs("#check").addEventListener("click", () => {
     checkCompletion();
-    gridEl.focus();
+    focusGrid();
   });
   qs("#undo").addEventListener("click", () => {
     undo();
-    gridEl.focus();
+    focusGrid();
   });
   qs("#save").addEventListener("click", () => {
     exportProgress();
-    gridEl.focus();
+    focusGrid();
   });
   qs("#loadFile").addEventListener("change", (e) => {
     if (e.target.files && e.target.files[0]) {
       importProgress(e.target.files[0]);
     }
     e.target.value = "";
-    gridEl.focus();
+    focusGrid();
   });
 
   langSel.addEventListener("change", () => {
     lang = langSel.value;
     applyI18n();
-    if (dialogToast.open) {
-      dialogToast.close();
-      clearTimeout(toastTimer);
-    }
-    gridEl.focus();
+    hideToast();
+    focusGrid();
   });
   keymapSel.addEventListener("change", () => {
     keymap = keymapSel.value;
-    gridEl.focus();
+    focusGrid();
   });
   diffSel.addEventListener("change", () => {
-    gridEl.focus();
+    focusGrid();
   });
 
   window.addEventListener("keydown", onKeyDown);
@@ -550,6 +552,7 @@
     if (e.key === "Escape" && openQuitOnEscKeyUp) {
       openQuitOnEscKeyUp = false;
       if (!dialogQuit.open) {
+        dialogQuit.returnValue = "";
         dialogQuit.showModal();
       }
     }
@@ -560,18 +563,19 @@
 
   dialogQuit.addEventListener("close", () => {
     const action = dialogQuit.returnValue;
+    dialogQuit.returnValue = "";
     if (action === "save") {
       exportProgress();
     } else if (action === "quit") {
       newGame();
       showToast(t("quitDone"));
     }
-    gridEl.focus();
+    focusGrid();
   });
 
   // ---- 初始化 ----
   initBoardDOM();
   applyI18n();
   newGame();
-  gridEl.focus();
+  focusGrid();
 })();
