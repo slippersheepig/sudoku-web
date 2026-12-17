@@ -4,8 +4,6 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [python_update]
-  push:
-    branches: ["main"]
 
 permissions:
   contents: read
