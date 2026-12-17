@@ -37,6 +37,7 @@
       load: "Load",
       continue: "Continue",
       quit: "Quit",
+      gridLabel: "Sudoku Grid",
       legend: "Green = editable; Blue = current; Yellow = same number.",
       clear: "Clear",
       saved: "Saved",
@@ -62,6 +63,7 @@
       load: "载入",
       continue: "继续",
       quit: "退出",
+      gridLabel: "数独棋盘",
       legend: "绿色=可编辑；蓝色=当前格；黄色=与当前格相同数字。",
       clear: "清空",
       saved: "已保存",
@@ -112,6 +114,7 @@
       const key = el.getAttribute("data-i18n");
       el.textContent = t(key);
     });
+    gridEl.setAttribute("aria-label", t("gridLabel"));
   }
 
   function hideToast() {
@@ -176,6 +179,84 @@
     return board;
   }
 
+  function blockIdx(x, y) {
+    return Math.floor(y / BLOCK) * BLOCK + Math.floor(x / BLOCK);
+  }
+
+  // 统计解的数量，达到 limit 即提前返回；用于保证挖空后的盘面仍是唯一解
+  function countSolutions(board, limit = 2) {
+    const rows = new Array(SIZE).fill(0);
+    const cols = new Array(SIZE).fill(0);
+    const boxes = new Array(SIZE).fill(0);
+    let count = 0;
+
+    for (let y = 0; y < SIZE; y++) {
+      for (let x = 0; x < SIZE; x++) {
+        const value = board[y][x];
+        if (!value) continue;
+        const bit = 1 << value;
+        rows[y] |= bit;
+        cols[x] |= bit;
+        boxes[blockIdx(x, y)] |= bit;
+      }
+    }
+
+    function dfs() {
+      let bestIdx = -1;
+      let bestMask = 0;
+      let bestCount = SIZE + 1;
+
+      for (let i = 0; i < SIZE * SIZE; i++) {
+        const y = Math.floor(i / SIZE);
+        const x = i % SIZE;
+        if (board[y][x]) continue;
+
+        const used = rows[y] | cols[x] | boxes[blockIdx(x, y)];
+        let mask = 0;
+        let candidateCount = 0;
+        for (let v = 1; v <= SIZE; v++) {
+          if (!(used & (1 << v))) {
+            mask |= 1 << v;
+            candidateCount++;
+          }
+        }
+        if (candidateCount === 0) return;
+        if (candidateCount < bestCount) {
+          bestCount = candidateCount;
+          bestIdx = i;
+          bestMask = mask;
+        }
+      }
+
+      if (bestIdx === -1) {
+        count++;
+        return;
+      }
+
+      const x = bestIdx % SIZE;
+      const y = Math.floor(bestIdx / SIZE);
+      const box = blockIdx(x, y);
+      for (let v = 1; v <= SIZE; v++) {
+        const bit = 1 << v;
+        if (!(bestMask & bit)) continue;
+        board[y][x] = v;
+        rows[y] |= bit;
+        cols[x] |= bit;
+        boxes[box] |= bit;
+        dfs();
+        board[y][x] = 0;
+        rows[y] &= ~bit;
+        cols[x] &= ~bit;
+        boxes[box] &= ~bit;
+        if (count >= limit) return;
+      }
+    }
+
+    dfs();
+    return count;
+  }
+
+  // 逐格挖空：只有挖掉后仍保持唯一解才保留该空格，避免出现多解题
   function eraseCells(board, count) {
     const coords = [];
     for (let y = 0; y < SIZE; y++) {
@@ -184,9 +265,17 @@
       }
     }
     shuffle(coords);
-    for (let i = 0; i < count && i < coords.length; i++) {
-      const { x, y } = coords[i];
+
+    let removed = 0;
+    for (const { x, y } of coords) {
+      if (removed >= count) break;
+      const backup = board[y][x];
       board[y][x] = 0;
+      if (countSolutions(board) === 1) {
+        removed++;
+      } else {
+        board[y][x] = backup;
+      }
     }
   }
 
@@ -233,8 +322,9 @@
         cell.dataset.y = String(y);
         if ((x + 1) % BLOCK === 0 && x !== MAX_IDX) cell.dataset.blockEdge = "true";
         if ((y + 1) % BLOCK === 0 && y !== MAX_IDX) cell.dataset.rowEdge = "true";
-        cell.setAttribute("role", "button");
+        cell.setAttribute("role", "gridcell");
         cell.setAttribute("aria-label", `r${y + 1}c${x + 1}`);
+        cell.setAttribute("aria-selected", "false");
         cellEls.push(cell);
         gridFrag.appendChild(cell);
       }
@@ -261,6 +351,7 @@
           (data.fixed ? "fixed" : "editable") +
           (isCurrent ? " current" : "") +
           (isSame ? " same" : "");
+        el.setAttribute("aria-selected", isCurrent ? "true" : "false");
         el.textContent = data.value ? String(data.value) : "";
       }
     }
