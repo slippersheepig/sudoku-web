@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="数独网页版：支持三档难度、键盘与触屏操作、进度存读档。">
+  <meta name="theme-color" content="#0b0d10">
   <title>Sudoku (Web)</title>
   <link rel="icon"
     href="data:image/svg+xml,
@@ -41,7 +43,7 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">Sudoku</div>
+      <h1 class="brand">Sudoku</h1>
       <div class="controls">
         <div class="control-group">
           <label class="field">
@@ -87,7 +89,7 @@
 
   <main class="container">
     <div class="arrow-row" id="arrowRow" aria-hidden="true"></div>
-    <div id="grid" class="grid" tabindex="0" aria-label="Sudoku Grid"></div>
+    <div id="grid" class="grid" tabindex="0" role="grid" aria-label="数独棋盘"></div>
     <!-- 数字键盘，仅触屏显示 -->
     <div id="numPad" class="num-pad hidden" aria-label="Number Pad">
       <button type="button" data-num="1">1</button>
