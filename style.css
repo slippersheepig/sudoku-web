@@ -47,6 +47,7 @@ body {
   color: var(--text-main);
   display: flex;
   flex-direction: column;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* ===== 顶栏 ===== */
@@ -70,6 +71,7 @@ body {
 }
 
 .brand {
+  margin: 0;
   font-weight: 700;
   font-size: 1.15rem;
   letter-spacing: .02em;
@@ -135,6 +137,7 @@ select,
   line-height: 1;
   cursor: pointer;
   white-space: nowrap;
+  touch-action: manipulation;
   transition: background-color .15s ease, border-color .15s ease;
 }
 
@@ -279,6 +282,7 @@ select:focus-visible,
   border-bottom: 1px solid var(--border-grid);
   cursor: pointer;
   user-select: none;
+  touch-action: manipulation;
   transition: background-color .1s ease;
 }
 
@@ -436,6 +440,15 @@ menu {
 
 .hidden {
   display: none;
+}
+
+/* ===== 无障碍：减少动态效果 ===== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: .01ms !important;
+  }
 }
 
 /* ===== 窄屏响应式 ===== */
